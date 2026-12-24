@@ -148,6 +148,29 @@ def test_config_set_parses_and_writes(tmp_path: Path) -> None:
     assert data["transports"]["telegram"]["chat_id"] == 456
 
 
+
+def test_config_set_accepts_negative_value(tmp_path: Path) -> None:
+    config_path = tmp_path / "takopi.toml"
+    _write_min_config(config_path)
+
+    runner = CliRunner()
+    result = runner.invoke(
+        cli.create_app(),
+        [
+            "config",
+            "set",
+            "transports.telegram.chat_id",
+            "-1001234567890",
+            "--config-path",
+            str(config_path),
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    data = tomllib.loads(config_path.read_text(encoding="utf-8"))
+    assert data["transports"]["telegram"]["chat_id"] == -1001234567890
+
+
 def test_config_unset_prunes_tables(tmp_path: Path) -> None:
     config_path = tmp_path / "takopi.toml"
     config_path.write_text(

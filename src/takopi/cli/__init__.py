@@ -165,7 +165,10 @@ def create_app() -> typer.Typer:
     config_app.command(name="path")(config_path_cmd)
     config_app.command(name="list")(config_list)
     config_app.command(name="get")(config_get)
-    config_app.command(name="set")(config_set)
+    config_app.command(
+        name="set",
+        context_settings={"ignore_unknown_options": True},
+    )(config_set)
     config_app.command(name="unset")(config_unset)
     app.command(name="init")(init)
     app.command(name="chat-id")(chat_id)
